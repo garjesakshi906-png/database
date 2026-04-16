@@ -1,5 +1,116 @@
-CREATE TABLE products (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  name VARCHAR(100),
-  price DECIMAL(10,2)
-);
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Login + Product System</title>
+  <style>
+    body { font-family: Arial; margin: 20px; }
+    input { margin: 5px 0; padding: 5px; }
+    table { border-collapse: collapse; width: 60%; margin-top: 20px; }
+    table, th, td { border: 1px solid #000; padding: 10px; }
+    th { background: #f2f2f2; }
+  </style>
+</head>
+<body>
+
+<?php
+session_start();
+
+// Login credentials
+$valid_user = "sakshi";
+$valid_pass = "123";
+
+// LOGIN PROCESS
+if (!isset($_SESSION['login'])) {
+
+    if (isset($_POST['login'])) {
+        $username = $_POST['username'];
+        $password = $_POST['password'];
+
+        if ($username === $valid_user && $password === $valid_pass) {
+            $_SESSION['login'] = true;
+            $_SESSION['user'] = $username;
+        } else {
+            echo "<p style='color:red;'>Invalid username or password</p>";
+        }
+    }
+
+    if (!isset($_SESSION['login'])) {
+        ?>
+
+```
+    <h2>Login Page</h2>
+    <form method="post">
+        Username: <input type="text" name="username" required><br>
+        Password: <input type="password" name="password" required><br>
+        <input type="submit" name="login" value="Login">
+    </form>
+    </body>
+    </html>
+    <?php
+    exit();
+}
+```
+
+}
+
+// DATABASE CONNECTION
+$conn = new mysqli("localhost", "root", "", "test_db");
+
+if ($conn->connect_error) {
+die("Connection failed: " . $conn->connect_error);
+}
+
+// INSERT PRODUCT
+if (isset($_POST['add'])) {
+$name = $_POST['name'];
+$price = $_POST['price'];
+
+```
+$sql = "INSERT INTO products (name, price) VALUES ('$name', '$price')";
+$conn->query($sql);
+```
+
+}
+?>
+
+<h2>Welcome, <?php echo $_SESSION['user']; ?></h2>
+
+<!-- PRODUCT FORM -->
+
+<form method="post">
+    Product Name: <input type="text" name="name" required><br>
+    Price: <input type="number" name="price" required><br>
+    <input type="submit" name="add" value="Add Product">
+</form>
+
+<?php
+// FETCH PRODUCTS
+$result = $conn->query("SELECT * FROM products");
+?>
+
+<h2>Product List</h2>
+
+<table>
+  <tr>
+    <th>ID</th>
+    <th>Name</th>
+    <th>Price</th>
+  </tr>
+
+<?php
+while ($row = $result->fetch_assoc()) {
+    echo "<tr>
+            <td>{$row['id']}</td>
+            <td>{$row['name']}</td>
+            <td>{$row['price']}</td>
+          </tr>";
+}
+$conn->close();
+?>
+
+</table>
+
+</body>
+</html>
